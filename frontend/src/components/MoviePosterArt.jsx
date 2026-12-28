@@ -40,7 +40,15 @@ export default function MoviePosterArt({
 
   const primary = genres[0] || 'Drama';
   const gradient = GENRE_THEMES[primary] || 'from-violet-700 via-blue-800 to-slate-950';
-  const hasPoster = Boolean(posterUrl) && !imgError;
+  const resolvedPosterUrl = React.useMemo(() => {
+    if (!posterUrl) return '';
+    if (posterUrl.startsWith('http://') || posterUrl.startsWith('https://')) return posterUrl;
+    const base = import.meta.env.BASE_URL || './';
+    const cleanBase = base.endsWith('/') ? base : `${base}/`;
+    const cleanPath = posterUrl.startsWith('/') ? posterUrl.slice(1) : posterUrl;
+    return `${cleanBase}${cleanPath}`;
+  }, [posterUrl]);
+  const hasPoster = Boolean(resolvedPosterUrl) && !imgError;
 
   return (
     <div
@@ -51,7 +59,7 @@ export default function MoviePosterArt({
       {hasPoster ? (
         <>
           <img
-            src={posterUrl}
+            src={resolvedPosterUrl}
             alt={`${title} poster`}
             loading="lazy"
             onError={() => setImgError(true)}

@@ -1,4 +1,20 @@
 import axios from 'axios';
+import {
+  staticDashboard,
+  staticDatasetInfo,
+  staticMovies,
+  staticMovieOptions,
+  staticMovieDetail,
+  staticMatrixAnalysis,
+  staticEigenAnalysis,
+  staticRankings,
+  staticRecommendations,
+  staticComparison,
+} from './staticEngine';
+
+const useStaticMode =
+  import.meta.env.VITE_STATIC_MODE === 'true' ||
+  (typeof window !== 'undefined' && window.location.hostname.endsWith('github.io'));
 
 const apiBase = import.meta.env.VITE_API_URL
   ? `${import.meta.env.VITE_API_URL.replace(/\/$/, '')}/api`
@@ -9,30 +25,44 @@ const api = axios.create({
   timeout: 20000,
 });
 
-export const fetchDashboard = () => api.get('/dashboard').then((r) => r.data);
+export const fetchDashboard = () =>
+  useStaticMode ? staticDashboard() : api.get('/dashboard').then((r) => r.data);
 
-export const fetchDatasetInfo = () => api.get('/dataset/info').then((r) => r.data);
+export const fetchDatasetInfo = () =>
+  useStaticMode ? staticDatasetInfo() : api.get('/dataset/info').then((r) => r.data);
 
-export const fetchMovies = (params) => api.get('/movies', { params }).then((r) => r.data);
+export const fetchMovies = (params) =>
+  useStaticMode ? staticMovies(params) : api.get('/movies', { params }).then((r) => r.data);
 
 export const fetchMovieOptions = (q = '', limit = 40) =>
-  api.get('/movies/options', { params: { q, limit } }).then((r) => r.data);
+  useStaticMode
+    ? staticMovieOptions(q, limit)
+    : api.get('/movies/options', { params: { q, limit } }).then((r) => r.data);
 
-export const fetchMovieDetail = (id) => api.get(`/movies/${id}`).then((r) => r.data);
+export const fetchMovieDetail = (id) =>
+  useStaticMode ? staticMovieDetail(id) : api.get(`/movies/${id}`).then((r) => r.data);
 
 export const fetchMatrixAnalysis = (payload) =>
-  api.post('/matrix/analysis', payload).then((r) => r.data);
+  useStaticMode
+    ? staticMatrixAnalysis(payload)
+    : api.post('/matrix/analysis', payload).then((r) => r.data);
 
 export const fetchEigenAnalysis = (payload) =>
-  api.post('/eigen/analysis', payload).then((r) => r.data);
+  useStaticMode
+    ? staticEigenAnalysis(payload)
+    : api.post('/eigen/analysis', payload).then((r) => r.data);
 
 export const fetchRankings = (payload) =>
-  api.post('/rankings', payload).then((r) => r.data);
+  useStaticMode ? staticRankings(payload) : api.post('/rankings', payload).then((r) => r.data);
 
 export const fetchRecommendations = (movieId, topN = 5) =>
-  api.get(`/recommendations/${movieId}`, { params: { top_n: topN } }).then((r) => r.data);
+  useStaticMode
+    ? staticRecommendations(movieId, topN)
+    : api.get(`/recommendations/${movieId}`, { params: { top_n: topN } }).then((r) => r.data);
 
 export const fetchComparison = (movieIds) =>
-  api.post('/compare', { movie_ids: movieIds }).then((r) => r.data);
+  useStaticMode
+    ? staticComparison(movieIds)
+    : api.post('/compare', { movie_ids: movieIds }).then((r) => r.data);
 
 export default api;

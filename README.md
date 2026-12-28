@@ -73,7 +73,15 @@ Open the URL printed by Vite (typically `http://localhost:5173`) in your browser
 
 ---
 
-## Deploy Live (GitHub + Render)
+## Deploy Live
+
+### Option A — GitHub Pages (Static + Client-Side Math Engine)
+This repository includes `.github/workflows/deploy.yml`, which automatically builds the React frontend (`VITE_STATIC_MODE=true`) using the Python-exported `frontend/public/data/cinematrix_bundle.json` and deploys it to **GitHub Pages**:
+1. Open your GitHub repository → **Settings → Pages**.
+2. Under **Build and deployment → Source**, choose **GitHub Actions**.
+3. The site deploys automatically to `https://<username>.github.io/<repo>/`.
+
+### Option B — Render (Full-Stack Flask + React)
 
 This repository includes `render.yaml`, allowing you to deploy both the React frontend and Flask backend together as one live web app:
 
