@@ -70,3 +70,15 @@ npm run dev
 ```
 
 Open the URL printed by Vite (typically `http://localhost:5173`) in your browser. Vite proxies all `/api/*` requests directly to `http://127.0.0.1:5000`.
+
+---
+
+## Deploy Live (GitHub + Render)
+
+This repository includes `render.yaml`, allowing you to deploy both the React frontend and Flask backend together as one live web app:
+
+1. Push this repo to **GitHub**.
+2. Sign in to [Render](https://render.com/) with your GitHub account.
+3. Click **New + → Blueprint** (or **New Web Service**), select your `CineMatrix` GitHub repository, and deploy.
+4. Render automatically runs `pip install -r backend/requirements.txt && cd frontend && npm install && npm run build` and starts `gunicorn --chdir backend app:app`.
+5. Once live, open the generated `https://*.onrender.com` URL.

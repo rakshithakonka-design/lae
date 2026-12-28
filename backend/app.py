@@ -5,7 +5,9 @@ dynamic ranking, and content-based recommendations to the React frontend.
 """
 
 from collections import Counter
-from flask import Flask, jsonify, request
+import os
+from pathlib import Path
+from flask import Flask, jsonify, request, send_from_directory
 from flask_cors import CORS
 import numpy as np
 
@@ -14,7 +16,9 @@ from matrix_engine import MatrixEngine
 from ranking_engine import RankingEngine
 from recommendation_engine import RecommendationEngine
 
-app = Flask(__name__)
+FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+
+app = Flask(__name__, static_folder=str(FRONTEND_DIST), static_url_path="")
 CORS(app)
 
 # Initialize data and mathematical engines at startup
@@ -442,5 +446,20 @@ def dataset_info():
     })
 
 
+@app.route("/", defaults={"path": ""})
+@app.route("/<path:path>")
+def serve_frontend(path):
+    if path.startswith("api/"):
+        return jsonify({"error": "API endpoint not found"}), 404
+    if FRONTEND_DIST.exists():
+        target = FRONTEND_DIST / path
+        if path and target.is_file():
+            return send_from_directory(FRONTEND_DIST, path)
+        return send_from_directory(FRONTEND_DIST, "index.html")
+    return jsonify({"message": "CineMatrix API running. Start frontend or run npm run build."})
+
+
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    port = int(os.environ.get("PORT", 5000))
+    host = "0.0.0.0" if os.environ.get("PORT") else "127.0.0.1"
+    app.run(host=host, port=port, debug=False)
